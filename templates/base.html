@@ -1,9 +1,8 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="КАДР — учебный онлайн-кинотеатр с каталогом фильмов из базы данных.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="КАДР — онлайн-кинотеатр с личными списками и ролевым доступом.">
   <title>{% block title %}КАДР — онлайн-кинотеатр{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
@@ -14,15 +13,16 @@
     <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
     <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
       <a class="{% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Главная</a>
-      <a class="{% if request.endpoint in ['catalog', 'movie_detail', 'new_movie', 'edit_movie'] %}active{% endif %}" href="{{ url_for('catalog') }}">Фильмы</a>
-      <a href="{{ url_for('register') }}">Регистрация</a><a href="{{ url_for('login') }}">Войти</a>
+      <a class="{% if request.endpoint in ['catalog', 'movie_detail'] %}active{% endif %}" href="{{ url_for('catalog') }}">Фильмы</a>
+      {% if current_user %}
+        <a class="{% if request.endpoint in ['my_watchlist', 'edit_watch_entry'] %}active{% endif %}" href="{{ url_for('my_watchlist') }}">Мой список</a>
+        {% if current_user['role'] == 'ADMIN' %}<a class="{% if request.endpoint == 'admin_panel' %}active{% endif %}" href="{{ url_for('admin_panel') }}">Админ-панель</a>{% endif %}
+      {% else %}<a href="{{ url_for('register') }}">Регистрация</a><a href="{{ url_for('login') }}">Войти</a>{% endif %}
     </nav>
-    <a class="header-cta" href="{{ url_for('new_movie') }}">Добавить фильм <span>↗</span></a>
+    {% if current_user %}<div class="header-user"><span>{{ current_user['username'] }} · {{ current_user['role'] }}</span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="header-logout" type="submit">Выйти</button></form></div>
+    {% else %}<a class="header-cta" href="{{ url_for('login') }}">Войти <span>↗</span></a>{% endif %}
   </header>
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}<div class="flash-stack wrap" role="status" aria-live="polite">{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
-  {% endwith %}
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack wrap" role="status" aria-live="polite">{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
   {% block content %}{% endblock %}
-  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">К</span><span>КАДР<span class="brand-dot">.</span></span></a><p>Истории, которые остаются.</p><div class="footer-links"><a href="{{ url_for('catalog') }}">Фильмы</a><a href="{{ url_for('new_movie') }}">Добавить фильм</a><a href="{{ url_for('register') }}">Регистрация</a></div><small>Учебный проект · Python + SQLite</small></div></footer>
-</body>
-</html>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">К</span><span>КАДР<span class="brand-dot">.</span></span></a><p>Истории, которые остаются.</p><div class="footer-links"><a href="{{ url_for('catalog') }}">Фильмы</a>{% if current_user %}<a href="{{ url_for('my_watchlist') }}">Мой список</a>{% else %}<a href="{{ url_for('register') }}">Регистрация</a>{% endif %}</div><small>Учебный проект · Flask + SQLite</small></div></footer>
+</body></html>
