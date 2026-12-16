@@ -1,2 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+instance/
+.env
 .DS_Store
 Thumbs.db

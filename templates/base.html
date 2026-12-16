@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="КАДР — учебный онлайн-кинотеатр с каталогом фильмов из базы данных.">
+  <title>{% block title %}КАДР — онлайн-кинотеатр{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="КАДР — главная"><span class="brand-mark">К</span><span>КАДР<span class="brand-dot">.</span></span></a>
+    <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+    <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+      <a class="{% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Главная</a>
+      <a class="{% if request.endpoint in ['catalog', 'movie_detail', 'new_movie', 'edit_movie'] %}active{% endif %}" href="{{ url_for('catalog') }}">Фильмы</a>
+      <a href="{{ url_for('register') }}">Регистрация</a><a href="{{ url_for('login') }}">Войти</a>
+    </nav>
+    <a class="header-cta" href="{{ url_for('new_movie') }}">Добавить фильм <span>↗</span></a>
+  </header>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-stack wrap" role="status" aria-live="polite">{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">К</span><span>КАДР<span class="brand-dot">.</span></span></a><p>Истории, которые остаются.</p><div class="footer-links"><a href="{{ url_for('catalog') }}">Фильмы</a><a href="{{ url_for('new_movie') }}">Добавить фильм</a><a href="{{ url_for('register') }}">Регистрация</a></div><small>Учебный проект · Python + SQLite</small></div></footer>
+</body>
+</html>
