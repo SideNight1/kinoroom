@@ -1,8 +1,10 @@
-# ER-модель онлайн-кинотеатра «КАДР»
+# ER-модель онлайн-кинотеатра «КАДР» (ЛР №3)
 
 ```mermaid
 erDiagram
-    GENRES ||--o{ MOVIES : "содержит"
+    GENRES ||--o{ MOVIES : "классифицирует"
+    USERS ||--o{ WATCHLIST : "владеет"
+    MOVIES ||--o{ WATCHLIST : "добавляется"
     GENRES {
         INTEGER id PK
         TEXT name UK
@@ -18,8 +20,25 @@ erDiagram
         INTEGER genre_id FK
         TEXT created_at
     }
+    USERS {
+        INTEGER id PK
+        TEXT full_name
+        TEXT username UK
+        TEXT email UK
+        TEXT password_hash
+        TEXT role
+        TEXT created_at
+    }
+    WATCHLIST {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER movie_id FK
+        TEXT status
+        TEXT note
+        TEXT created_at
+    }
 ```
 
-Связь **один-ко-многим (1:N)**: один жанр может быть присвоен многим фильмам, а у каждого фильма ровно один жанр. `movies.genre_id` — внешний ключ на `genres.id`. Ограничение `ON DELETE RESTRICT` не позволяет удалить жанр, пока с ним связаны фильмы.
+Связи все **один-ко-многим (1:N)**: жанр связан со многими фильмами; пользователь может иметь много записей списка просмотра; фильм может быть добавлен в списки разных пользователей. Ограничение `UNIQUE(user_id, movie_id)` не позволяет одному пользователю добавить один фильм дважды. `watchlist.user_id` и `watchlist.movie_id` — внешние ключи. Удаление пользователя или фильма удаляет связанные записи списка через `ON DELETE CASCADE`.
 
-Схема, запускаемая приложением, лежит в `database/schema.sql`.
+Пароль в `users.password_hash` хранится в виде хеша Werkzeug, а не открытым текстом. Поле `users.role` допускает только `USER` или `ADMIN`. Создание структуры — `database/schema.sql`.
